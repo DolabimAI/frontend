@@ -2,9 +2,11 @@ import * as SecureStore from 'expo-secure-store';
 
 // C# API adresi ve mock anahtarı (Geliştirme aşamasında mock modu aktif)
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL; // Adres .env.local dosyasından okunur (örnek: .env.example)
-// Henüz C#'ta yazılmamış uçlar mock'ta kalır (C5–C6: /api/comparisons); diğerleri gerçek API'ye gider.
-// /api/clothes (C3) 22 Kasım'da gerçek uca geçti (B5).
-const MOCK_PREFIXES = ['/api/comparisons'];
+// Henüz C#'ta yazılmamış uçlar buraya eklenip mock'ta tutulabilir; diğerleri gerçek API'ye gider.
+// /api/clothes (C3) 22 Kasım'da (B5), /api/comparisons (C5, C6) 29 Kasım'da (B8) gerçek uca geçti.
+// Karşılaştırmanın kalan mock'ları (complete, swap) src/services/comparisons.ts'te, uç başına bayrakla.
+/** @type {string[]} */
+const MOCK_PREFIXES = [];
 const isMocked = (endpoint) => MOCK_PREFIXES.some((prefix) => endpoint.startsWith(prefix));
 
 // Oturum bitince (401 unauthorized) haber verilecek fonksiyon. AuthGate kaydeder ve Giriş'i açar (B2).
