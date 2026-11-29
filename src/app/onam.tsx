@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
+import { ONAM_METNI } from '@/constants/onam';
+
 /**
  * Onam metni (B2, plan C.2 adım 6). Kayıt ekranındaki "Onam metnini" bağlantısı bu sayfayı açar.
- * Metin ekipçe onaylanan onam metnidir; değişirse yalnızca ONAM_METNI güncellenir.
+ * Metin src/constants/onam.ts'te; Profil'deki Onam metni sayfası da (B10) aynı metni gösterir.
  */
-const ONAM_METNI = `ONAM_METNI_BURAYA`;
 
 export default function OnamRoute() {
   // Yığında Kayıt varsa ona döner (yazılanlar kaybolmaz); yoksa (ör. uygulama bu sayfada yeniden açıldıysa) Kayıt açılır.

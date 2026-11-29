@@ -12,7 +12,6 @@ import {
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Colors } from '@/constants/theme';
 import AuthGate, { useAuth } from '@/components/AuthGate';
-import { useDevTokenReady } from '@/dev/use-dev-token';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,12 +28,10 @@ export default function RootLayout() {
     Lato_700Bold,
     Lato_900Black,
   });
-  // GEÇİCİ (B2 gelene kadar): .env.local'daki test anahtarı kaydedilene kadar bekle.
-  const devTokenReady = useDevTokenReady();
 
   // Fontlar gelene kadar açılış ekranı açık kalır (AnimatedSplashOverlay onu sonra kapatır).
   // Font yüklenemezse sistem fontuyla devam edilir; uygulama takılı kalmaz.
-  if ((!fontsLoaded && !fontError) || !devTokenReady) return null;
+  if (!fontsLoaded && !fontError) return null;
 
   const isDark = colorScheme === 'dark';
   const base = isDark ? DarkTheme : DefaultTheme;
@@ -80,6 +77,13 @@ function RootStack({ background }: { background: string }) {
         {/* Parça ekleme akışı (B5): kaydırarak geri dönülmez; İşleniyor'da istek sürerken, Etiket onayı'nda taslak silinmeden çıkılmasın */}
         <Stack.Screen name="isleniyor" options={{ gestureEnabled: false }} />
         <Stack.Screen name="etiket-onayi" options={{ gestureEnabled: false }} />
+        {/* Profil'in alt sayfaları (B10) */}
+        <Stack.Screen name="bilgilerim" />
+        <Stack.Screen name="sifre-degistir" />
+        <Stack.Screen name="sehrim" />
+        <Stack.Screen name="fotograf-yonergesi" />
+        <Stack.Screen name="onam-metni" />
+        <Stack.Screen name="bize-ulasin" />
       </Stack.Protected>
     </Stack>
   );
