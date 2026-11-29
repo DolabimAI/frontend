@@ -2,6 +2,7 @@ import { apiCall } from '@/services/api';
 import type {
   AccessoryItem,
   Comparison,
+  CompleteResponse,
   OutfitItem,
   RejectBothResponse,
   SelectResponse,
@@ -11,7 +12,7 @@ import type {
 } from '@/types/api';
 
 /**
- * Karşılaştırma uçlarının sahte hâli. 29 Kasım'dan beri sessions, select ve reject-both gerçek uca gidiyor;
+ * Karşılaştırma uçlarının sahte hâli. 29 Kasım'dan beri sessions, select, reject-both ve complete gerçek uca gidiyor;
  * bu dosya yalnızca src/services/comparisons.ts'teki bir bayrak yeniden true yapılırsa kullanılır.
  * Biçimler src/types/api.ts'teki gerçek cevaplarla aynı; yalnızca hava gerçek GET /api/weather'dan gelir.
  * Üç varyant (plan C.8 testi): iki kart, tek kart, aday yok.
@@ -111,4 +112,15 @@ export async function mockRejectBoth(comparisonId: number): Promise<RejectBothRe
   if (!next) return { noMoreCandidates: true };
   shown.set(next.id, next);
   return next;
+}
+
+const completed = new Set<number>();
+
+export async function mockComplete(comparisonId: number): Promise<CompleteResponse> {
+  await wait(400);
+  if (completed.has(comparisonId)) {
+    throw { status: 409, code: 'already_answered', message: 'Bu kombinler için seçimin zaten kaydedildi.' };
+  }
+  completed.add(comparisonId);
+  return { completed: true };
 }

@@ -1,17 +1,25 @@
-import { mockCreateSession, mockRejectBoth, mockSelect, type MockVariant } from '@/mocks/comparison';
+import { mockComplete, mockCreateSession, mockRejectBoth, mockSelect, type MockVariant } from '@/mocks/comparison';
 import { apiCall } from '@/services/api';
-import type { RejectBothResponse, SelectResponse, SessionRequest, SessionResponse } from '@/types/api';
+import type {
+  CompleteRequest,
+  CompleteResponse,
+  RejectBothResponse,
+  SelectResponse,
+  SessionRequest,
+  SessionResponse,
+} from '@/types/api';
 
 /**
  * Karşılaştırma uçları. Mock uç başına açılıp kapanır (plan S-1, adım 3):
- *  - sessions (C5) ve select, reject-both (C6) main'de: gerçek uca gider.
- *  - complete (C7) gelene kadar B9'da mock'ta kalır.
+ *  - sessions (C5), select ve reject-both (C6), complete (C7) main'de: gerçek uca gider.
+ *  - swap (C8, 4. hafta) eklenince önce mock'la başlar.
  * Bir uçta sorun çıkarsa yalnızca o bayrak true yapılır; ekran kodu değişmez.
  */
-const MOCK: Record<'sessions' | 'select' | 'rejectBoth', boolean> = {
+const MOCK: Record<'sessions' | 'select' | 'rejectBoth' | 'complete', boolean> = {
   sessions: false,
   select: false,
   rejectBoth: false,
+  complete: false,
 };
 
 /** Geliştirmede Karşılaştırma ekranındaki mock varyant seçicisi yalnızca oturum mock'tayken görünür. */
@@ -38,4 +46,14 @@ export function selectSide(comparisonId: number, side: 'left' | 'right'): Promis
 export function rejectBoth(comparisonId: number): Promise<RejectBothResponse> {
   if (MOCK.rejectBoth) return mockRejectBoth(comparisonId);
   return call(`/api/comparisons/${comparisonId}/reject-both`, 'POST') as Promise<RejectBothResponse>;
+}
+
+/**
+ * POST /api/comparisons/{id}/complete (200): son karar (Beğendim / Yine de olmadı).
+ * İki kartta select'ten sonra, tek kartta select olmadan doğrudan çağrılır. Cevapta sonuç değeri yok.
+ */
+export function completeComparison(comparisonId: number, decision: CompleteRequest['decision']): Promise<CompleteResponse> {
+  if (MOCK.complete) return mockComplete(comparisonId);
+  const body: CompleteRequest = { decision };
+  return call(`/api/comparisons/${comparisonId}/complete`, 'POST', body) as Promise<CompleteResponse>;
 }
