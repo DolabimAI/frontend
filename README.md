@@ -69,30 +69,22 @@ Ayrıntılı anlatım [api deposunun README'sinde](https://github.com/DolabimAI/
 > Bu terminal açık kalmalı. Bilgisayar kapanınca sunucu da kapanır; her çalışmaya
 > başlarken 3. adımı tekrarla.
 
-## 4. Test hesabı ve oturum anahtarı (geçici, B2 gelene kadar)
+## 4. Test hesabı
 
-Giriş ekranı henüz yok. Gerçek uçlar oturum anahtarı istediği için anahtar Swagger'dan alınır:
+Uygulamada Kayıt ekranı var (B2): test hesabını telefonda **Kayıt ol** ile aç, sonra o hesapla
+giriş yap. Uygulama oturum anahtarını kendisi saklar.
 
-1. Swagger'da **POST /api/account/register** → **Try it out** → aşağıdakini yapıştır → **Execute**:
-   ```json
-   {
-     "firstName": "Ad",
-     "lastName": "Test",
-     "email": "kendi-adresin+test1@gmail.com",
-     "birthDate": "2004-01-01",
-     "password": "Test1234!",
-     "consentAccepted": true
-   }
-   ```
-   `201` dönerse cevaptaki `accessToken` değerini (tırnaklar hariç, `eyJ...`) kopyala.
-   `409 email_taken` dönerse e-postadaki `test1`'i değiştir. Hesabın varsa
-   **POST /api/account/signin** ile giriş yapıp aynı şekilde anahtarı al.
-2. Anahtar bir hafta geçerli. Masaüstünde bir yere kaydet; **depo klasörlerinin içine koyma,
-   ekran görüntüsünde paylaşma.**
+Uçları Swagger'da denemek istersen anahtar oradan alınır:
+
+1. **POST /api/account/signin** (hesabın yoksa **POST /api/account/register**) → **Try it out** →
+   e-posta ve şifreni yaz → **Execute**. Cevaptaki `accessToken` değerini (tırnaklar hariç, `eyJ...`)
+   kopyala.
+2. Sayfanın üstündeki **Authorize** → **Value** kutusuna yapıştır → **Authorize** → **Close**.
+   Başına `Bearer` yazma. Anahtarı ekran görüntüsünde paylaşma.
 
 ## 5. `.env.local` dosyası
 
-Uygulama API'nin adresini ve test anahtarını bu dosyadan okur. Dosya Git'e girmez.
+Uygulama API'nin adresini bu dosyadan okur. Dosya Git'e girmez.
 
 1. Bilgisayarının ağdaki adresini bul:
    - **Windows:** `ipconfig` → Wi-Fi bağdaştırıcısının (adı "Wi-Fi", "Wi-Fi 2" olabilir)
@@ -105,7 +97,6 @@ Uygulama API'nin adresini ve test anahtarını bu dosyadan okur. Dosya Git'e gir
 2. `frontend` klasöründe `.env.local` oluştur (Windows: `notepad .env.local`):
    ```
    EXPO_PUBLIC_API_URL=http://192.168.1.102:5076
-   EXPO_PUBLIC_DEV_TOKEN=eyJ...
    ```
    - Numara senin adresin olmalı. **Sondaki `:5076` şart**; yazılmazsa istekler 60 saniye
      bekleyip "The request timed out" hatası verir.
@@ -187,5 +178,5 @@ Kod değişince uygulama kendini yeniler. Elle yenilemek için Expo terminalinde
   özel fontla `fontWeight` çalışmaz). Tasarım: Sude'nin Figma dosyasındaki DolabımAI sayfası.
 - **Tarih:** `toISOString()` kullanma (Türkiye'de gece yarısından sonra bir önceki günü verir);
   `src/utils/date.ts`'teki `toLocalIsoDate`.
-- **Geçici:** `src/dev/use-dev-token.ts` ve `.env.local`'daki `EXPO_PUBLIC_DEV_TOKEN`,
-  Giriş ekranı (B2) gelince kaldırılacak.
+- **Oturum:** uygulama anahtarı Giriş/Kayıt'tan alır (B2, `AuthGate`). Eskiden kullanılan
+  `EXPO_PUBLIC_DEV_TOKEN` 29 Kasım'da (B10) kaldırıldı; `.env.local`'ında hâlâ varsa sil.

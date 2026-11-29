@@ -15,6 +15,8 @@ export type Me = {
   firstName: string;
   lastName: string;
   email: string;
+  /** "YYYY-MM-DD"; eski hesaplarda null olabilir */
+  birthDate: string | null;
   isOnboardingAccepted: boolean;
   defaultCity: NamedItem | null;
   defaultDistrict: NamedItem | null;

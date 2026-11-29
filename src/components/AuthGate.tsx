@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, ErrorBox, Loading } from '@/components/ui';
 import { LookupsProvider } from '@/context/LookupsContext';
-import { apiCall, getAuthToken, setAuthToken, setUnauthorizedHandler } from '@/services/api';
+import { apiCall, getAuthToken, removeAuthToken, setAuthToken, setUnauthorizedHandler } from '@/services/api';
 import type { Me } from '@/hooks/use-home-data';
 import type { AuthResponse } from '@/types/api';
 
@@ -24,6 +24,8 @@ type AuthContextValue = {
   signIn: (auth: AuthResponse) => Promise<void>;
   /** Bilgilendirme onaylanınca çağrılır: Ana sayfa açılır. */
   completeOnboarding: () => void;
+  /** Profil'deki Çıkış ve hesap silme sonrası (B10): anahtar silinir, Giriş açılır. */
+  signOut: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -94,6 +96,10 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
       setPhase(auth.isOnboardingAccepted ? 'ready' : 'onboarding');
     },
     completeOnboarding: () => setPhase('ready'),
+    signOut: async () => {
+      await removeAuthToken();
+      setPhase('guest');
+    },
   };
 
   // Listeler (lookups) yalnızca oturum açıkken alınır (C.0 adım 8: "girişten sonra").
