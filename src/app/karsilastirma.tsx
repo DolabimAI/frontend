@@ -32,9 +32,10 @@ const MOCK_VARIANTS: { value: MockVariant; label: string }[] = [
 ];
 
 /**
- * Karşılaştırma (B8, plan C.8) — şimdilik mock'la (C5/C6 25–26 Kasım).
- * Üstte formdan gelen bağlam ve hava, altta iki kart yan yana; kartlarda yöntem adı ya da açıklama yok,
- * tepki yalnızca düğmeyle ("Bunu seç", "İkisi de olmaz").
+ * Karşılaştırma (B8): gerçek C5/C6 uçlarına bağlı (sessions, select, reject-both).
+ * Üstte formdan gelen bağlam ve hava, altta iki kart yan yana; kartlarda yöntem adı, açıklama ya da yönteme göre
+ * renk yok, sol/sağı C# belirler. Tepki yalnızca düğmeyle ("Bunu seç", "İkisi de olmaz").
+ * Tek kart gelirse seçim sorulmaz, Seçilen kombin doğrudan açılır.
  */
 export default function KarsilastirmaScreen() {
   const router = useRouter();
@@ -61,7 +62,11 @@ export default function KarsilastirmaScreen() {
     // replace: seçimden sonra geri dönülünce aynı karşılaştırma tekrar cevaplanmasın (forma dönülür)
     router.replace({
       pathname: '/secilen-kombin',
-      params: { outfit: JSON.stringify(selected.outfit), accessories: JSON.stringify(selected.accessories) },
+      params: {
+        comparisonId: String(selected.comparisonId),
+        outfit: JSON.stringify(selected.outfit),
+        accessories: JSON.stringify(selected.accessories),
+      },
     });
   };
 
@@ -129,9 +134,16 @@ export default function KarsilastirmaScreen() {
         {view.status === 'empty' ? (
           <View style={styles.gap}>
             <Text style={[styles.message, { color: theme.text }]}>{view.message}</Text>
-            <Button title="Koşulları değiştir" variant="outline" onPress={goToForm} />
+            {view.reason === 'wardrobe_not_ready' ? (
+              <Button title="Parça ekle" onPress={() => router.replace('/ekle')} />
+            ) : (
+              <Button title="Koşulları değiştir" variant="outline" onPress={goToForm} />
+            )}
           </View>
         ) : null}
+
+        {/* Tek kart: Seçilen kombin açılırken bir an görünür */}
+        {view.status === 'ready' && view.comparison.isSingleCard ? <Loading text="Kombinin açılıyor…" /> : null}
 
         {view.status === 'ready' && !view.comparison.isSingleCard ? (
           <>
@@ -170,6 +182,9 @@ export default function KarsilastirmaScreen() {
                 </View>
               </View>
             ) : null}
+
+            {/* Seçim ya da İkisi de olmaz başarısızsa (ör. 502): hiçbir şey kaydedilmedi, aynı düğmeye tekrar basılabilir */}
+            {view.actionError ? <ErrorBox message={view.actionError} /> : null}
 
             <Button title="İkisi de olmaz" variant="outline" onPress={rejectAll} disabled={busy} loading={busy} />
           </>

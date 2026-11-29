@@ -7,7 +7,8 @@ import { Colors, Radius, Type } from '@/constants/theme';
 const KNOWN_CODES: CategoryCode[] = ['ust', 'alt', 'tek_parca', 'dis', 'ayakkabi', 'aksesuar'];
 
 interface OutfitTileProps {
-  imageUrl: string;
+  /** Süreli görsel bağlantısı; görseli olmayan parçada null */
+  imageUrl: string | null;
   /** Kategori kodu (lookups categories value), ör. "ust" */
   categoryCode: string;
   /** Kategori adı, ör. "Üst" (görsel yokken yer tutucuda yazılır) */
@@ -16,7 +17,7 @@ interface OutfitTileProps {
 }
 
 /**
- * Kombindeki bir parça: görsel varsa görsel, yoksa (mock) kategori simgeli yer tutucu.
+ * Kombindeki bir parça: görsel varsa görsel, yoksa (imageUrl null) kategori simgeli yer tutucu.
  * Karşılaştırma kartlarında ve Seçilen kombin ekranında kullanılır.
  */
 export default function OutfitTile({ imageUrl, categoryCode, categoryLabel, size = 'normal' }: OutfitTileProps) {

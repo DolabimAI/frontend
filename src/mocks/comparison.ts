@@ -11,17 +11,18 @@ import type {
 } from '@/types/api';
 
 /**
- * GEÇİCİ (B8, C5/C6 gelene kadar): karşılaştırma uçlarının sahte hâli.
+ * Karşılaştırma uçlarının sahte hâli. 29 Kasım'dan beri sessions, select ve reject-both gerçek uca gidiyor;
+ * bu dosya yalnızca src/services/comparisons.ts'teki bir bayrak yeniden true yapılırsa kullanılır.
  * Biçimler src/types/api.ts'teki gerçek cevaplarla aynı; yalnızca hava gerçek GET /api/weather'dan gelir.
  * Üç varyant (plan C.8 testi): iki kart, tek kart, aday yok.
  */
 export type MockVariant = 'iki_kart' | 'tek_kart' | 'aday_yok';
 
 // Kategori id'leri: db/002_seed_lookups.sql'deki ekleme sırası (ust 1, alt 2, tek_parca 3, dis 4, ayakkabi 5).
-// imageUrl boş: ekran bu durumda kategori simgeli yer tutucu çizer.
+// imageUrl null (C#'ta görseli olmayan test parçası gibi): ekran kategori simgeli yer tutucu çizer.
 const CAT = { ust: 1, alt: 2, tek_parca: 3, dis: 4, ayakkabi: 5 } as const;
-const item = (id: number, categoryId: number): OutfitItem => ({ id, categoryId, imageUrl: '' });
-const accessory = (id: number): AccessoryItem => ({ id, imageUrl: '' });
+const item = (id: number, categoryId: number): OutfitItem => ({ id, categoryId, imageUrl: null });
+const accessory = (id: number): AccessoryItem => ({ id, imageUrl: null });
 
 const FIRST: Comparison = {
   id: 101,
@@ -74,7 +75,7 @@ export async function mockCreateSession(request: SessionRequest, variant: MockVa
   await wait(600);
 
   if (variant === 'aday_yok') {
-    throw { status: 422, code: 'no_candidates', message: 'Bu koşullara uygun kombin bulamadık' };
+    throw { status: 422, code: 'no_candidates', message: 'Bu koşullara uygun kombin bulamadık.' };
   }
 
   const first = variant === 'tek_kart' ? SINGLE : FIRST;

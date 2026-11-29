@@ -57,9 +57,11 @@ export type ApproveClothingResponse = { clothing: ClothingDraft; wardrobeStatus:
 
 // ---- Karşılaştırma (C5, C6) ----
 
-export type OutfitItem = { id: number; categoryId: number; imageUrl: string };
+// imageUrl süreli bağlantıdır (1 saat). Görseli olmayan parçada null gelir (C3'teki gibi);
+// gerçek kullanımda her parçanın görseli var, null yalnızca test verisinde çıkar.
+export type OutfitItem = { id: number; categoryId: number; imageUrl: string | null };
 
-export type AccessoryItem = { id: number; imageUrl: string };
+export type AccessoryItem = { id: number; imageUrl: string | null };
 
 export type Comparison = {
   id: number;
@@ -84,3 +86,27 @@ export type SessionResponse = { sessionId: number; weather: Weather; comparison:
 export type RejectBothResponse = Comparison | { noMoreCandidates: true };
 
 export type SelectResponse = { comparisonId: number; outfit: OutfitItem[]; accessories: AccessoryItem[] };
+
+// ---- A9 · 23 Kasım'da sabitlendi (C7, C9, C8) ----
+
+/** POST /api/comparisons/{id}/complete gövdesi (C7). Tek kartta select olmadan doğrudan çağrılır. */
+export type CompleteRequest = { decision: 'liked' | 'not_liked' };
+
+/** POST /api/comparisons/{id}/complete cevabı (200). */
+export type CompleteResponse = { completed: true };
+
+// POST /api/me/password ve DELETE /api/me: 204, gövde yok (api.js null döner)
+
+/** POST /api/me/password gövdesi (C9). */
+export type ChangePasswordRequest = { currentPassword: string; newPassword: string };
+
+/** POST /api/comparisons/{id}/swap gövdesi (C8, 4. hafta). */
+export type SwapRequest =
+  | { categoryId: number }
+  | { accessoryId: number; action: 'change' | 'remove' };
+
+/** POST /api/comparisons/{id}/swap cevabı (200). */
+export type SwapResponse =
+  | { newItem: { id: number; imageUrl: string } }
+  | { newItem: null; noAlternative: true }
+  | { newItem: null }; // aksesuar kaldırıldı
