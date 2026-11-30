@@ -1,9 +1,15 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { ErrorBox } from '../components/ui';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, useColorScheme } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import TextField from '../components/TextField';
+import { Button, ErrorBox } from '../components/ui';
+import { Colors, Radius, Type } from '../constants/theme';
 import { apiCall } from '../services/api';
 
 // Kayıt ve onam (B2, plan C.2). Rota dosyası src/app/kayit.tsx; anahtarı saklama ve yönlendirme onRegisterSuccess'te (AuthGate).
+// Görünüm (B-2): renkler temadan, kutular ve düğme Sude'nin ortak bileşenlerinden; kontroller ve istek değişmedi.
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -24,6 +30,7 @@ const isAtLeast18 = (birthDate) => {
 };
 
 export default function RegisterScreen({ navigation, onRegisterSuccess, onOpenConsent }) {
+  const theme = Colors[useColorScheme() === 'dark' ? 'dark' : 'light'];
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -101,81 +108,106 @@ export default function RegisterScreen({ navigation, onRegisterSuccess, onOpenCo
   const isDisabled = !consentAccepted || hasFieldError || loading;
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Yeni Hesap Oluştur</Text>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
+      <KeyboardAvoidingView style={styles.safeArea} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          <Text style={[styles.title, { color: theme.text }]}>Yeni hesap oluştur</Text>
 
-      <TextInput style={styles.input} placeholder="Ad" placeholderTextColor="#888" value={firstName} onChangeText={setFirstName} />
-      <TextInput style={styles.input} placeholder="Soyad" placeholderTextColor="#888" value={lastName} onChangeText={setLastName} />
-      <TextInput style={styles.input} placeholder="E-posta" placeholderTextColor="#888" keyboardType="email-address" autoCapitalize="none" value={email} onChangeText={handleEmailChange} />
-      {fieldErrors.email ? <Text style={styles.errorText}>{fieldErrors.email}</Text> : null}
+          <View style={styles.fields}>
+            <TextField label="Ad" placeholder="Adın" value={firstName} onChangeText={setFirstName} />
+            <TextField label="Soyad" placeholder="Soyadın" value={lastName} onChangeText={setLastName} />
+            <TextField
+              label="E-posta"
+              placeholder="ornek@eposta.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              value={email}
+              onChangeText={handleEmailChange}
+              error={fieldErrors.email}
+            />
+            <TextField
+              label="Doğum tarihi"
+              placeholder="YYYY-AA-GG (ör. 2001-04-23)"
+              value={birthDate}
+              onChangeText={handleBirthDateChange}
+              error={fieldErrors.birthDate}
+            />
+            <TextField
+              label="Şifre"
+              placeholder="Şifren"
+              secureTextEntry
+              value={password}
+              onChangeText={(text) => {
+                setPassword(text);
+                setFieldError('password', '');
+              }}
+              error={fieldErrors.password}
+            />
+          </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Doğum Tarihi (YYYY-AA-GG)"
-        placeholderTextColor="#888"
-        value={birthDate}
-        onChangeText={handleBirthDateChange}
-      />
-      {fieldErrors.birthDate ? <Text style={styles.errorText}>{fieldErrors.birthDate}</Text> : null}
+          {/* Onam Alanı: kutu işaretlenmeden Kayıt ol pasif; "onam metni" bağlantısı metni açar */}
+          <View style={styles.consentRow}>
+            <TouchableOpacity
+              onPress={() => setConsentAccepted(!consentAccepted)}
+              hitSlop={8}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: consentAccepted }}
+            >
+              <View
+                style={[
+                  styles.checkbox,
+                  { borderColor: theme.tint, backgroundColor: consentAccepted ? theme.tint : 'transparent' },
+                ]}
+              >
+                {consentAccepted ? <Ionicons name="checkmark" size={16} color={theme.onPrimary} /> : null}
+              </View>
+            </TouchableOpacity>
+            <Text style={[styles.consentText, { color: theme.text }]}>
+              <Text style={[styles.consentLink, { color: theme.tint }]} onPress={onOpenConsent}>
+                Onam metnini
+              </Text>
+              {' okudum, kabul ediyorum.'}
+            </Text>
+          </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Şifre"
-        placeholderTextColor="#888"
-        secureTextEntry
-        value={password}
-        onChangeText={(text) => {
-          setPassword(text);
-          setFieldError('password', '');
-        }}
-      />
-      {fieldErrors.password ? <Text style={styles.errorText}>{fieldErrors.password}</Text> : null}
+          {errorMessage ? <ErrorBox message={errorMessage} /> : null}
+          {emailTaken ? (
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.linkWrap}>
+              <Text style={[styles.linkStrong, { color: theme.tint }]}>{"Giriş'e geç"}</Text>
+            </TouchableOpacity>
+          ) : null}
 
-      {/* Onam Alanı: kutu işaretlenmeden Kayıt ol pasif; "onam metni" bağlantısı metni açar */}
-      <View style={styles.consentRow}>
-        <TouchableOpacity onPress={() => setConsentAccepted(!consentAccepted)}>
-          <View style={[styles.checkbox, consentAccepted && styles.checkboxChecked]} />
-        </TouchableOpacity>
-        <Text style={styles.consentText}>
-          <Text style={styles.consentLink} onPress={onOpenConsent}>Onam metnini</Text>
-          {' okudum, kabul ediyorum.'}
-        </Text>
-      </View>
+          <Button title="Kayıt ol" onPress={handleRegister} loading={loading} disabled={isDisabled} />
 
-      {errorMessage ? <ErrorBox message={errorMessage} /> : null}
-      {emailTaken ? (
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.linkText}>{"Giriş'e geç"}</Text>
-        </TouchableOpacity>
-      ) : null}
-
-      <TouchableOpacity
-        style={[styles.button, isDisabled && styles.buttonDisabled]}
-        onPress={handleRegister}
-        disabled={isDisabled}
-      >
-        <Text style={styles.buttonText}>{loading ? 'Kayıt yapılıyor...' : 'Kayıt Ol'}</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity onPress={() => navigation.goBack()}>
-        <Text style={styles.linkText}>Zaten hesabın var mı? Giriş yap</Text>
-      </TouchableOpacity>
-    </View>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.linkWrap}>
+            <Text style={[styles.linkText, { color: theme.textSecondary }]}>
+              Zaten hesabın var mı? <Text style={[styles.linkStrong, { color: theme.tint }]}>Giriş yap</Text>
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: '#fff' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20, textAlign: 'center', color: '#333' },
-  input: { height: 50, borderWidth: 1, borderColor: '#ddd', borderRadius: 8, paddingHorizontal: 15, marginBottom: 12, fontSize: 16 },
-  errorText: { color: 'red', fontSize: 12, marginBottom: 10, marginLeft: 5 },
-  consentRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 20, marginTop: 5 },
-  checkbox: { width: 20, height: 20, borderWidth: 1, borderColor: '#007AFF', borderRadius: 4, marginRight: 10 },
-  checkboxChecked: { backgroundColor: '#007AFF' },
-  consentText: { fontSize: 14, color: '#333', flex: 1 },
-  consentLink: { color: '#007AFF', textDecorationLine: 'underline' },
-  button: { height: 50, backgroundColor: '#007AFF', justifyContent: 'center', alignItems: 'center', borderRadius: 8 },
-  buttonDisabled: { backgroundColor: '#A0C4FF' },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  linkText: { color: '#007AFF', textAlign: 'center', marginTop: 20, fontSize: 14 }
+  safeArea: { flex: 1 },
+  container: { flexGrow: 1, justifyContent: 'center', padding: 24 },
+  title: { fontFamily: Type.black, fontSize: 28, textAlign: 'center', marginBottom: 24 },
+  fields: { gap: 14 },
+  consentRow: { flexDirection: 'row', alignItems: 'center', marginTop: 18, marginBottom: 16 },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderWidth: 1.5,
+    borderRadius: Radius.sm / 2,
+    marginRight: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  consentText: { fontFamily: Type.regular, fontSize: 14, flex: 1 },
+  consentLink: { fontFamily: Type.bold, textDecorationLine: 'underline' },
+  linkWrap: { marginTop: 16, marginBottom: 4 },
+  linkText: { fontFamily: Type.regular, fontSize: 14, textAlign: 'center' },
+  linkStrong: { fontFamily: Type.bold, fontSize: 14, textAlign: 'center' },
 });
