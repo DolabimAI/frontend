@@ -7,7 +7,7 @@ import { Button, Card } from '@/components/ui';
 import { Colors, Type } from '@/constants/theme';
 
 // Araştırma ekibinin iletişim adresi (onam metnindeki "iletişim" maddesiyle aynı olmalı).
-const ILETISIM_EPOSTA = 'ekip-eposta@ornek.com';
+const ILETISIM_EPOSTA = 'dolapp.ekip@gmail.com';
 
 /** Bize ulaşın (B10): soru, sorun ya da verilerinle ilgili istekler için ekibin adresi. */
 export default function BizeUlasinScreen() {
