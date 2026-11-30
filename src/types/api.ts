@@ -55,6 +55,31 @@ export type ApproveClothingRequest = {
 /** POST /api/clothes/{clothingId}/approve cevabı (200). wardrobeStatus, GET /api/wardrobe/status ile aynı biçim. */
 export type ApproveClothingResponse = { clothing: ClothingDraft; wardrobeStatus: WardrobeStatus };
 
+// ---- Dolabım ve Parça detayı (C3 2/2, B6) ----
+
+/** GET /api/clothes: onaylı parçalar, alt türe göre gruplu ve Türkçe alfabetik. ?subtypeId= ile tek türe daralır. */
+export type ClothingListItem = { id: number; imageUrl: string | null }; // imageUrl 1 saat geçerli
+export type ClothingGroup = { subtypeId: number; name: string; count: number; items: ClothingListItem[] };
+/** totalCount filtreden bağımsız: dolaptaki bütün onaylı parçalar (Ana sayfadaki sayıyla aynı). */
+export type ClothesListResponse = { totalCount: number; groups: ClothingGroup[] };
+
+/** GET ve PATCH /api/clothes/{id} cevabı: analyze cevabındaki parçayla aynı alanlar (sıcaklık aralığı yok). */
+export type ClothingDetail = ClothingDraft;
+
+/** PATCH /api/clothes/{id} gövdesi: yalnızca değişen alanlar gönderilir; styleIds ve seasonIds gönderilirse boş olamaz. */
+export type UpdateClothingRequest = Partial<{
+  subtypeId: number;
+  mainColorId: number;
+  toneId: number;
+  isPatterned: boolean;
+  styleIds: number[];
+  seasonIds: number[];
+  thicknessId: number;
+}>;
+
+/** DELETE /api/clothes/{id} cevabı (200): silmeden sonraki dolap durumu. */
+export type DeleteClothingResponse = { wardrobeStatus: WardrobeStatus };
+
 // ---- Karşılaştırma (C5, C6) ----
 
 // imageUrl süreli bağlantıdır (1 saat). Görseli olmayan parçada null gelir (C3'teki gibi);

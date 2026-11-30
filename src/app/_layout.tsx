@@ -77,6 +77,8 @@ function RootStack({ background }: { background: string }) {
         {/* Parça ekleme akışı (B5): kaydırarak geri dönülmez; İşleniyor'da istek sürerken, Etiket onayı'nda taslak silinmeden çıkılmasın */}
         <Stack.Screen name="isleniyor" options={{ gestureEnabled: false }} />
         <Stack.Screen name="etiket-onayi" options={{ gestureEnabled: false }} />
+        {/* Parça detayı (B6): kaydedilmemiş değişiklik varsa uyarı çıksın diye kaydırarak geri dönülmez */}
+        <Stack.Screen name="parca/[id]" options={{ gestureEnabled: false }} />
         {/* Profil'in alt sayfaları (B10) */}
         <Stack.Screen name="bilgilerim" />
         <Stack.Screen name="sifre-degistir" />
