@@ -1,4 +1,4 @@
-import { mockComplete, mockCreateSession, mockRejectBoth, mockSelect, type MockVariant } from '@/mocks/comparison';
+import { mockComplete, mockCreateSession, mockRejectBoth, mockSelect, mockSwap, type MockVariant } from '@/mocks/comparison';
 import { apiCall } from '@/services/api';
 import type {
   CompleteRequest,
@@ -7,19 +7,22 @@ import type {
   SelectResponse,
   SessionRequest,
   SessionResponse,
+  SwapRequest,
+  SwapResponse,
 } from '@/types/api';
 
 /**
  * Karşılaştırma uçları. Mock uç başına açılıp kapanır (plan S-1, adım 3):
  *  - sessions (C5), select ve reject-both (C6), complete (C7) main'de: gerçek uca gider.
- *  - swap (C8, 4. hafta) eklenince önce mock'la başlar.
+ *  - swap (C8, 5 Aralık'ta main'e girdi) de gerçek uca gider.
  * Bir uçta sorun çıkarsa yalnızca o bayrak true yapılır; ekran kodu değişmez.
  */
-const MOCK: Record<'sessions' | 'select' | 'rejectBoth' | 'complete', boolean> = {
+const MOCK: Record<'sessions' | 'select' | 'rejectBoth' | 'complete' | 'swap', boolean> = {
   sessions: false,
   select: false,
   rejectBoth: false,
   complete: false,
+  swap: false,
 };
 
 /** Geliştirmede Karşılaştırma ekranındaki mock varyant seçicisi yalnızca oturum mock'tayken görünür. */
@@ -56,4 +59,15 @@ export function completeComparison(comparisonId: number, decision: CompleteReque
   if (MOCK.complete) return mockComplete(comparisonId);
   const body: CompleteRequest = { decision };
   return call(`/api/comparisons/${comparisonId}/complete`, 'POST', body) as Promise<CompleteResponse>;
+}
+
+/**
+ * POST /api/comparisons/{id}/swap (200; C8): Seçilen kombin'de parça değiştirme, aksesuar değiştirme ya da kaldırma.
+ * Gövde: { categoryId } ya da { accessoryId, action: "change" | "remove" }.
+ * Cevap: { newItem: { id, imageUrl } } · { newItem: null, noAlternative: true } · kaldırmada { newItem: null }.
+ * İki kartta select'ten sonra, tek kartta doğrudan çağrılır.
+ */
+export function swapItem(comparisonId: number, request: SwapRequest): Promise<SwapResponse> {
+  if (MOCK.swap) return mockSwap(comparisonId, request);
+  return call(`/api/comparisons/${comparisonId}/swap`, 'POST', request) as Promise<SwapResponse>;
 }

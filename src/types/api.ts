@@ -130,8 +130,8 @@ export type SwapRequest =
   | { categoryId: number }
   | { accessoryId: number; action: 'change' | 'remove' };
 
-/** POST /api/comparisons/{id}/swap cevabı (200). */
+/** POST /api/comparisons/{id}/swap cevabı (200). Görseli olmayan parçada imageUrl null (OutfitItem gibi). */
 export type SwapResponse =
-  | { newItem: { id: number; imageUrl: string } }
+  | { newItem: { id: number; imageUrl: string | null } }
   | { newItem: null; noAlternative: true }
   | { newItem: null }; // aksesuar kaldırıldı
