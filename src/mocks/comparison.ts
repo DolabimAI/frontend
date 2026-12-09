@@ -8,6 +8,8 @@ import type {
   SelectResponse,
   SessionRequest,
   SessionResponse,
+  SwapRequest,
+  SwapResponse,
   Weather,
 } from '@/types/api';
 
@@ -123,4 +125,27 @@ export async function mockComplete(comparisonId: number): Promise<CompleteRespon
   }
   completed.add(comparisonId);
   return { completed: true };
+}
+
+// Değiştirme (yalnızca swap bayrağı true yapılırsa): her parça ve aksesuar için iki yeni seçenek, üçüncü istekte "uygun parça kalmadı".
+// Sayaç, isteğin hedefine göre tutulur (kategori ya da aksesuar); aksesuar değişince yeni id'si yeni hedef sayılır.
+const swapCounts = new Map<string, number>();
+let nextSwapId = 9000;
+
+export async function mockSwap(comparisonId: number, request: SwapRequest): Promise<SwapResponse> {
+  await wait(700);
+  if (completed.has(comparisonId)) {
+    throw { status: 409, code: 'already_answered', message: 'Bu kombinler için seçimin zaten kaydedildi.' };
+  }
+  if ('accessoryId' in request && request.action === 'remove') return { newItem: null };
+
+  const key = 'categoryId' in request ? `${comparisonId}:k${request.categoryId}` : `${comparisonId}:a${request.accessoryId}`;
+  const count = (swapCounts.get(key) ?? 0) + 1;
+  swapCounts.set(key, count);
+  if (count > 2) return { newItem: null, noAlternative: true };
+
+  const newItem = { id: nextSwapId++, imageUrl: null };
+  // Yeni aksesuar yeni bir hedef: onun sayacı, eskisinin kaldığı yerden devam eder
+  if ('accessoryId' in request) swapCounts.set(`${comparisonId}:a${newItem.id}`, count);
+  return { newItem };
 }
