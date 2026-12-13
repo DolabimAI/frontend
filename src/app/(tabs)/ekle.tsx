@@ -23,9 +23,11 @@ export default function AddClothScreen() {
   const openProcessing = (asset: ImagePicker.ImagePickerAsset) => {
     // HEIC kontrolü (C.7, 17 Kasım kararı): telefonun gönderdiği tür terminalde görünür, Zehra'ya bildirilir
     console.log('[B4] Fotoğraf türü:', asset.mimeType, '| adı:', asset.fileName);
+    // Expo Go'da adres kodlu karakter içerir (%2540anonymous%252F…); router parametreyi bir kez çözdüğü için
+    // bir kez daha kodlanır, yoksa İşleniyor dosyayı yanlış yolda arar (UAT-021/022).
     router.push({
       pathname: '/isleniyor',
-      params: { uri: asset.uri, fileName: asset.fileName ?? '', mimeType: asset.mimeType ?? '' },
+      params: { uri: encodeURIComponent(asset.uri), fileName: asset.fileName ?? '', mimeType: asset.mimeType ?? '' },
     });
   };
 
