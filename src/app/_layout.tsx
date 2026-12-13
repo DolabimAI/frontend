@@ -15,6 +15,13 @@ import AuthGate, { useAuth } from '@/components/AuthGate';
 
 SplashScreen.preventAutoHideAsync();
 
+// Açılışta oturum yoksa Giriş açılsın (UAT-001). Expo Router açılacak ekranı Stack.Screen sırasına göre değil
+// kendi sıralamasına göre seçiyor; kısa ad önce geldiği için Onam açılıyordu. Oturum varken Giriş kapalı olduğundan
+// bu ayar yok sayılır ve sıradaki açık ekran (Bilgilendirme ya da Ana sayfa) açılır.
+export const unstable_settings = {
+  anchor: 'giris',
+};
+
 /**
  * Kök düzen: en dışta ekran yığını (Stack). Alt barlı ekranlar (tabs) grubunda;
  * Karşılaştırma ve Seçilen kombin gibi akış ekranları alt barın üstüne açılır.
